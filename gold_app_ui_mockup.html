@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تصميمات تطبيق أسعار الذهب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0806;
+    --bg-elev:#121009;
+    --card:#181309;
+    --card-alt:#1e180d;
+    --gold:#d4af37;
+    --gold-soft:#f3dd9b;
+    --gold-deep:#8a6d1f;
+    --text:#f4eee0;
+    --text-dim:#a99a7c;
+    --text-faint:#6f6552;
+    --line:#2c2414;
+    --green:#5cb37f;
+    --red:#c1544a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#000;
+    font-family:'Tajawal', sans-serif;
+    color:var(--text);
+  }
+  body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 16px 60px;
+    background:
+      radial-gradient(circle at 20% -10%, #241c0e 0%, transparent 45%),
+      radial-gradient(circle at 100% 10%, #1a1408 0%, transparent 40%),
+      #060503;
+  }
+  .picker-wrap{
+    width:100%;
+    max-width:900px;
+    text-align:center;
+    margin-bottom:26px;
+  }
+  .picker-title{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:20px;
+    color:var(--gold-soft);
+    margin-bottom:6px;
+  }
+  .picker-sub{
+    color:var(--text-faint);
+    font-size:13px;
+    margin-bottom:18px;
+  }
+  .picker{
+    display:inline-flex;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px;
+    gap:4px;
+  }
+  .picker button{
+    appearance:none;
+    border:none;
+    background:transparent;
+    color:var(--text-dim);
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:.2s;
+    white-space:nowrap;
+  }
+  .picker button.active{
+    background:linear-gradient(135deg,var(--gold-deep),var(--gold));
+    color:#1a1408;
+  }
+
+  /* ---- phone frame ---- */
+  .phone{
+    width:380px;
+    max-width:92vw;
+    height:800px;
+    max-height:82vh;
+    background:var(--bg);
+    border-radius:46px;
+    border:10px solid #050403;
+    box-shadow:0 0 0 1px #2a2214, 0 40px 80px -20px rgba(0,0,0,.8), 0 0 60px -10px rgba(212,175,55,.08);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:10px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#050403;
+    border-radius:14px;
+    z-index:50;
+  }
+  .statusbar{
+    height:46px;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 26px;
+    font-family:'Rubik', sans-serif;
+    font-size:13px;
+    color:var(--text-dim);
+    letter-spacing:.5px;
+  }
+  .statusbar .icons{display:flex; gap:5px; align-items:center;}
+  .screen{
+    flex:1 1 auto;
+    overflow-y:auto;
+    padding:4px 18px 22px;
+    scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none;}
+
+  /* ---- shared bits ---- */
+  .appbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 2px 14px;
+  }
+  .appbar h1{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:21px;
+    color:var(--gold-soft);
+  }
+  .live-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    color:var(--text-dim);
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    padding:6px 10px;
+    border-radius:999px;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 0 rgba(92,179,127,.6);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(92,179,127,.55);}
+    70%{box-shadow:0 0 0 7px rgba(92,179,127,0);}
+    100%{box-shadow:0 0 0 0 rgba(92,179,127,0);}
+  }
+  .refresh-icon{
+    color:var(--gold);
+    cursor:pointer;
+    font-size:16px;
+    padding:6px;
+  }
+  .section-label{
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--text-faint);
+    margin:16px 4px 8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-label::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card-alt));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:11px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .row:last-child{border-bottom:none;}
+  .row .name{
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    color:var(--text);
+  }
+  .row .sub{
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+  .price{
+    font-family:'Rubik', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    direction:ltr;
+    display:inline-block;
+  }
+  .price.buy{color:var(--text-dim); font-weight:500; font-size:13px;}
+  .price.sell{color:var(--gold-soft);}
+  .flash-up{animation:flashUp 1s ease;}
+  .flash-down{animation:flashDown 1s ease;}
+  @keyframes flashUp{0%{color:var(--green);}100%{color:var(--gold-soft);}}
+  @keyframes flashDown{0%{color:var(--red);}100%{color:var(--gold-soft);}}
+  .arrow{font-size:10px; margin-left:4px;}
+  .up{color:var(--green);}
+  .down{color:var(--red);}
+
+  .karat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .karat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 8px;
+    text-align:center;
+  }
+  .karat-card .k{
+    font-family:'Cairo';
+    font-weight:700;
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .karat-card .p{
+    font-family:'Rubik';
+    font-weight:800;
+    font-size:15px;
+    color:var(--gold-soft);
+    direction:ltr;
+  }
+  .karat-card .b{
+    font-size:10px;
+    color:var(--text-faint);
+    margin-top:3px;
+    direction:ltr;
+  }
+
+  .disclaimer{
+    font-size:10.5px;
+    color:var(--text-faint);
+    text-align:center;
+    margin-top:18px;
+    line-height:1.8;
+  }
+
+  /* accordion (design A bars) */
+  .acc-item{border-bottom:1px solid var(--line);}
+  .acc-item:last-child{border-bottom:none;}
+  .acc-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 4px;
+    cursor:pointer;
+  }
+  .acc-head .chev{
+    color:var(--text-faint);
+    font-size:11px;
+    transition:transform .2s;
+  }
+  .acc-item.open .chev{transform:rotate(180deg);}
+  .acc-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .acc-item.open .acc-body{max-height:160px;}
+  .acc-body-in{
+    padding:2px 4px 14px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .mini-stat{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px 10px;
+  }
+  .mini-stat .l{font-size:10px; color:var(--text-faint); margin-bottom:3px;}
+  .mini-stat .v{font-family:'Rubik'; font-weight:700; font-size:13px; color:var(--text); direction:ltr;}
+
+  /* ---- Design B hero ---- */
+  .hero-card{
+    background:linear-gradient(150deg,#1c160b,#100d07 70%);
+    border:1px solid var(--gold-deep);
+    border-radius:22px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .hero-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 100% 0%, rgba(212,175,55,.13), transparent 60%);
+  }
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .hero-label{font-family:'Cairo'; font-weight:700; font-size:13px; color:var(--text-dim);}
+  .hero-price{
+    font-family:'Rubik'; font-weight:800; font-size:30px; color:var(--gold-soft);
+    direction:ltr; margin-top:8px;
+  }
+  .hero-unit{font-size:12px; color:var(--text-faint); margin-right:4px;}
+  .hero-buy{font-size:12px; color:var(--text-dim); margin-top:6px; direction:ltr;}
+  .sparkline{position:absolute; left:14px; bottom:12px; opacity:.9;}
+  .countdown-ring{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    margin:6px 0 4px;
+  }
+  .ring{
+    width:34px; height:34px; border-radius:50%;
+    background:conic-gradient(var(--gold) var(--deg,270deg), var(--line) 0);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ring::after{
+    content:""; width:26px; height:26px; border-radius:50%; background:var(--bg-elev);
+  }
+  .btn-primary{
+    width:100%;
+    background:linear-gradient(135deg,var(--gold-deep),var(--gold));
+    color:#1a1408;
+    border:none;
+    font-family:'Cairo'; font-weight:800; font-size:14px;
+    padding:14px;
+    border-radius:14px;
+    margin-top:14px;
+    cursor:pointer;
+  }
+  .back-btn{
+    display:flex; align-items:center; gap:6px;
+    color:var(--gold); font-family:'Cairo'; font-weight:700; font-size:13px;
+    cursor:pointer; padding:8px 2px 4px;
+  }
+
+  /* ---- bottom tabs (used by design A and C) ---- */
+  .tabbar{
+    position:sticky;
+    bottom:-22px;
+    margin:14px -18px -22px;
+    display:flex;
+    border-top:1px solid var(--line);
+    background:rgba(18,16,9,.97);
+    backdrop-filter:blur(6px);
+    z-index:20;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 0 14px;
+    color:var(--text-faint);
+    font-family:'Cairo'; font-weight:700; font-size:11.5px;
+    cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .tab .ic{font-size:17px;}
+  .tab.active{color:var(--gold-soft);}
+
+  /* ---- alerts screen ---- */
+  .alert-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .alert-card .meta{font-size:11px; color:var(--text-faint); margin-top:3px;}
+  .switch{
+    width:40px; height:23px;
+    background:var(--line);
+    border-radius:999px;
+    position:relative;
+    cursor:pointer;
+    flex:0 0 auto;
+    transition:.2s;
+  }
+  .switch.on{background:linear-gradient(135deg,var(--gold-deep),var(--gold));}
+  .switch::after{
+    content:"";
+    position:absolute; top:3px; right:3px;
+    width:17px; height:17px; border-radius:50%;
+    background:#fff;
+    transition:.2s;
+  }
+  .switch.on::after{right:20px;}
+  .add-alert-btn{
+    width:100%;
+    background:var(--bg-elev);
+    border:1.5px dashed var(--gold-deep);
+    color:var(--gold-soft);
+    font-family:'Cairo'; font-weight:700; font-size:13px;
+    padding:13px;
+    border-radius:14px;
+    cursor:pointer;
+    margin:6px 0 16px;
+  }
+  .new-alert-form{
+    background:var(--card);
+    border:1px solid var(--gold-deep);
+    border-radius:16px;
+    padding:14px;
+    margin-bottom:16px;
+  }
+  .field-label{font-size:11px; color:var(--text-faint); margin:8px 2px 5px;}
+  .seg{
+    display:flex;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:3px;
+    gap:3px;
+  }
+  .seg button{
+    flex:1;
+    appearance:none; border:none; background:transparent;
+    color:var(--text-dim);
+    font-family:'Cairo'; font-weight:700; font-size:12px;
+    padding:8px 4px; border-radius:9px; cursor:pointer;
+  }
+  .seg button.active{background:linear-gradient(135deg,var(--gold-deep),var(--gold)); color:#1a1408;}
+  .num-input{
+    width:100%;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'Rubik'; font-size:16px; font-weight:700;
+    padding:12px 14px;
+    border-radius:12px;
+    direction:ltr;
+    text-align:center;
+  }
+  .num-input:focus{outline:none; border-color:var(--gold);}
+
+  /* ---- calculator screen ---- */
+  .calc-result{
+    background:linear-gradient(150deg,#1c160b,#100d07 70%);
+    border:1px solid var(--gold-deep);
+    border-radius:18px;
+    padding:18px;
+    text-align:center;
+    margin-top:14px;
+  }
+  .calc-result .lbl{font-size:12px; color:var(--text-dim); font-family:'Cairo';}
+  .calc-result .val{font-family:'Rubik'; font-weight:800; font-size:28px; color:var(--gold-soft); direction:ltr; margin-top:6px;}
+  .calc-result .sub2{font-size:11px; color:var(--text-faint); margin-top:8px;}
+
+  /* ---- contact / social screen ---- */
+  .shop-header{
+    text-align:center;
+    padding:10px 0 18px;
+  }
+  .shop-logo{
+    width:64px; height:64px; border-radius:20px;
+    background:linear-gradient(135deg,var(--gold-deep),var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; margin:0 auto 10px;
+  }
+  .shop-name{font-family:'Cairo'; font-weight:800; font-size:17px; color:var(--gold-soft);}
+  .shop-sub{font-size:12px; color:var(--text-faint); margin-top:3px;}
+  .social-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .social-item{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    cursor:pointer;
+  }
+  .social-circle{
+    width:52px; height:52px; border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+  }
+  .social-item span{font-size:10.5px; color:var(--text-dim); font-family:'Cairo'; font-weight:700;}
+  .contact-row{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .contact-row:last-child{border-bottom:none;}
+  .contact-ic{font-size:18px; width:26px; text-align:center;}
+  .contact-row .t{font-family:'Cairo'; font-weight:700; font-size:13.5px; color:var(--text);}
+  .contact-row .d{font-size:11.5px; color:var(--text-faint); margin-top:2px;}
+  .ounce-detail{
+    text-align:center;
+    padding-top:6px;
+  }
+  .ounce-big{
+    font-family:'Rubik'; font-weight:800; font-size:36px; color:var(--gold-soft);
+    direction:ltr; margin:10px 0 2px;
+  }
+  .ounce-conv{
+    font-size:11px; color:var(--text-faint); margin-bottom:16px;
+  }
+
+  /* ---- onboarding ---- */
+  .onb-slide{
+    height:100%;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px 26px;
+  }
+  .onb-slide.active{display:flex;}
+  .onb-icon{
+    width:110px; height:110px; border-radius:32px;
+    background:linear-gradient(150deg,#231a0c,#120d06);
+    border:1px solid var(--gold-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px;
+    margin-bottom:28px;
+    box-shadow:0 0 40px -8px rgba(212,175,55,.25);
+  }
+  .onb-title{font-family:'Cairo'; font-weight:800; font-size:21px; color:var(--gold-soft); margin-bottom:12px;}
+  .onb-text{font-size:13.5px; color:var(--text-dim); line-height:1.9; max-width:260px;}
+  .onb-dots{display:flex; gap:7px; margin:30px 0 22px;}
+  .onb-dot{width:7px; height:7px; border-radius:50%; background:var(--line); transition:.2s;}
+  .onb-dot.active{width:20px; border-radius:4px; background:var(--gold);}
+  .onb-nav{width:100%; max-width:260px;}
+  .onb-skip{
+    position:absolute; top:56px; left:22px;
+    font-size:12px; color:var(--text-faint); font-family:'Cairo'; font-weight:700;
+    cursor:pointer; z-index:30;
+  }
+
+  /* native-style permission dialog */
+  .perm-overlay{
+    position:absolute; inset:0;
+    background:rgba(0,0,0,.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:60;
+  }
+  .perm-box{
+    width:250px;
+    background:#232323;
+    border-radius:16px;
+    overflow:hidden;
+    text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .perm-body{padding:20px 18px 16px;}
+  .perm-title{font-family:'Cairo'; font-weight:800; font-size:14.5px; color:#fff; margin-bottom:8px;}
+  .perm-text{font-size:12px; color:#c8c8c8; line-height:1.7;}
+  .perm-btns{border-top:1px solid #3a3a3a; display:flex;}
+  .perm-btns button{
+    flex:1; padding:13px 0; background:transparent; border:none;
+    color:#4a9eff; font-family:'Tajawal'; font-size:14px; cursor:pointer;
+  }
+  .perm-btns button:first-child{border-left:1px solid #3a3a3a; color:#8a8a8a;}
+  .perm-btns button.strong{font-weight:700;}
+
+  /* ---- notifications preview ---- */
+  .lockscreen{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:64px 18px 0;
+    background:
+      radial-gradient(circle at 30% 20%, #1e1710 0%, transparent 55%),
+      linear-gradient(200deg,#171008,#080603 75%);
+  }
+  .lock-time{font-family:'Rubik'; font-weight:800; font-size:56px; color:#fff; letter-spacing:1px;}
+  .lock-date{font-size:13px; color:var(--text-dim); margin-top:2px; margin-bottom:26px;}
+  .notif-toggle{
+    display:flex; background:var(--bg-elev); border:1px solid var(--line);
+    border-radius:999px; padding:4px; margin-bottom:18px;
+  }
+  .notif-toggle button{
+    appearance:none; border:none; background:transparent; color:var(--text-dim);
+    font-family:'Cairo'; font-weight:700; font-size:11.5px;
+    padding:7px 14px; border-radius:999px; cursor:pointer;
+  }
+  .notif-toggle button.active{background:linear-gradient(135deg,var(--gold-deep),var(--gold)); color:#1a1408;}
+  .notif-card{
+    width:100%;
+    background:rgba(40,36,26,.92);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(212,175,55,.25);
+    border-radius:18px;
+    padding:13px 14px;
+    display:flex; gap:11px;
+    margin-bottom:10px;
+    text-align:right;
+    animation:notifIn .35s ease;
+  }
+  @keyframes notifIn{from{opacity:0; transform:translateY(-10px);}to{opacity:1; transform:translateY(0);}}
+  .notif-app-icon{
+    width:34px; height:34px; border-radius:9px; flex:0 0 auto;
+    background:linear-gradient(135deg,var(--gold-deep),var(--gold));
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .notif-body .head{display:flex; justify-content:space-between; align-items:center;}
+  .notif-body .app-name{font-family:'Cairo'; font-weight:700; font-size:11.5px; color:var(--text-dim);}
+  .notif-body .time{font-size:10.5px; color:var(--text-faint);}
+  .notif-body .title{font-family:'Cairo'; font-weight:800; font-size:13.5px; color:#fff; margin-top:3px;}
+  .notif-body .msg{font-size:12px; color:#d8d0bd; margin-top:2px; line-height:1.6;}
+  .heads-up-wrap{
+    height:100%;
+    position:relative;
+    background:var(--bg);
+    padding:56px 14px 0;
+  }
+  .heads-up-wrap .fake-app{
+    opacity:.35; filter:blur(1px);
+  }
+  .heads-up-note{
+    position:absolute; top:52px; left:12px; right:12px;
+  }
+
+  .offline-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'Cairo'; font-weight:700; font-size:12.5px;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    margin-top:14px;
+  }
+  .offline-toggle.on{
+    border-color:var(--red);
+    color:#f0b3ac;
+    background:rgba(193,84,74,.12);
+  }
+  .offline-banner{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:linear-gradient(90deg,#3a1613,#2a100e);
+    border-bottom:1px solid #5c2620;
+    color:#f0b3ac;
+    font-family:'Cairo'; font-weight:700; font-size:11.5px;
+    padding:8px 10px;
+    text-align:center;
+  }
+  .dot.off{
+    background:var(--text-faint);
+    animation:none;
+    box-shadow:none;
+  }
+
+  .hide{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="picker-wrap">
+  <div class="picker-title">تصميمات مقترحة لتطبيق أسعار الذهب</div>
+  <div class="picker-sub">دوس على أي تصميم عشان تشوفه على الموبايل</div>
+  <div class="picker">
+    <button class="active" data-d="A" onclick="setDesign('A')">١ · شاشة شاملة</button>
+    <button data-d="B" onclick="setDesign('B')">٢ · مختصر + تفاصيل</button>
+    <button data-d="C" onclick="setDesign('C')">٣ · تبويبات</button>
+    <button data-d="D" onclick="setDesign('D')">٤ · شاشة الترحيب</button>
+    <button data-d="N" onclick="setDesign('N')">٥ · شكل الإشعارات</button>
+  </div>
+  <br>
+  <div class="offline-toggle" id="offlineToggle" onclick="toggleOffline()">
+    <span id="offlineIcon">🔌</span>
+    <span id="offlineLabel">معاينة وضع عدم الاتصال بالإنترنت</span>
+  </div>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <div class="icons">
+      <span>📶</span><span>🔋</span>
+    </div>
+  </div>
+
+  <div class="offline-banner hide" id="offlineBanner">
+    🔌 لا يوجد اتصال بالإنترنت — بيعرض آخر أسعار محفوظة (منذ ١٢ دقيقة)
+  </div>
+
+  <!-- ============ DESIGN A ============ -->
+  <div class="screen" id="screenA">
+
+    <div id="A_home">
+      <div class="appbar">
+        <h1>أسعار الذهب</h1>
+        <div class="live-pill"><span class="dot"></span><span id="agoA">تحديث منذ 4 ثواني</span></div>
+      </div>
+
+      <div class="section-label">أسعار العيار (جرام)</div>
+      <div class="karat-grid">
+        <div class="karat-card"><div class="k">عيار 18</div><div class="p" id="k18a">5,014</div><div class="b">شراء 4,971</div></div>
+        <div class="karat-card"><div class="k">عيار 21</div><div class="p" id="k21a">5,850</div><div class="b">شراء 5,800</div></div>
+        <div class="karat-card"><div class="k">عيار 24</div><div class="p" id="k24a">6,686</div><div class="b">شراء 6,629</div></div>
+      </div>
+
+      <div class="section-label">الجنيهات الذهب</div>
+      <div class="card">
+        <div class="row"><div><div class="name">جنيه ذهب</div><div class="sub">مصنعية 80 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell" id="pA1">47,440</div><div class="price buy">شراء 46,800</div></div></div>
+        <div class="row"><div><div class="name">نص جنيه</div><div class="sub">مصنعية 82 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell">23,728</div><div class="price buy">شراء 23,400</div></div></div>
+        <div class="row"><div><div class="name">ربع جنيه</div><div class="sub">مصنعية 90 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell">11,880</div><div class="price buy">شراء 11,700</div></div></div>
+      </div>
+
+      <div class="section-label">السبائك (حسب الوزن)</div>
+      <div class="card" style="padding:6px 12px;">
+        <div id="barsAccordion"></div>
+      </div>
+
+      <div class="disclaimer">الأسعار استرشادية وتشمل المصنعية · آخر تحديث فعلي: ٠٩ يوليو ٢٠٢٦ - ٢:٣٠ م</div>
+    </div>
+
+    <!-- ---- alerts sub-screen ---- -->
+    <div id="A_alerts" class="hide">
+      <div class="appbar">
+        <h1 style="font-size:19px;">تنبيهات الأسعار</h1>
+      </div>
+      <div class="disclaimer" style="margin-top:0; text-align:right;">هيوصلك إشعار فورًا لما أي سعر يوصل للحد اللي انت حدده.</div>
+
+      <div style="margin-top:14px;" id="alertsList"></div>
+
+      <button class="add-alert-btn" onclick="toggleNewAlertForm()">＋ إضافة تنبيه جديد</button>
+
+      <div class="new-alert-form hide" id="newAlertForm">
+        <div class="field-label">تنبيه على</div>
+        <div class="seg" id="alertMetricSeg">
+          <button class="active" data-v="أونصة">الأونصة</button>
+          <button data-v="جنيه">الجنيه</button>
+          <button data-v="عيار 21">عيار 21</button>
+        </div>
+        <div class="field-label">الاتجاه</div>
+        <div class="seg" id="alertDirSeg">
+          <button class="active" data-v="يوصل لـ">لما يوصل لـ</button>
+          <button data-v="ينزل تحت">لما ينزل تحت</button>
+        </div>
+        <div class="field-label">السعر (جنيه)</div>
+        <input class="num-input" id="alertPriceInput" type="number" placeholder="مثلاً 48000">
+        <button class="btn-primary" onclick="addAlert()">حفظ التنبيه</button>
+      </div>
+    </div>
+
+    <!-- ---- calculator sub-screen ---- -->
+    <div id="A_calc" class="hide">
+      <div class="appbar">
+        <h1 style="font-size:19px;">حاسبة الذهب</h1>
+      </div>
+
+      <div class="field-label">العيار / الصنف</div>
+      <div class="seg" id="calcKaratSeg">
+        <button class="active" data-v="18">عيار 18</button>
+        <button data-v="21">عيار 21</button>
+        <button data-v="24">عيار 24</button>
+      </div>
+
+      <div class="field-label">النوع</div>
+      <div class="seg" id="calcTypeSeg">
+        <button class="active" data-v="sell">سعر البيع</button>
+        <button data-v="buy">سعر الشراء</button>
+      </div>
+
+      <div class="field-label">الوزن (جرام)</div>
+      <input class="num-input" id="calcGrams" type="number" value="1" min="0" step="0.1" oninput="runCalc()">
+
+      <div class="calc-result">
+        <div class="lbl">القيمة الإجمالية</div>
+        <div class="val" id="calcOut">5,014</div>
+        <div class="sub2" id="calcSub">عيار 18 · سعر البيع · 1 جرام</div>
+      </div>
+      <div class="disclaimer">الحاسبة استرشادية ومبنية على آخر سعر محدّث في التطبيق.</div>
+    </div>
+
+    <!-- ---- chart sub-screen ---- -->
+    <div id="A_chart" class="hide">
+      <div class="appbar">
+        <h1 style="font-size:19px;">الرسم البياني</h1>
+      </div>
+
+      <div class="field-label">السعر</div>
+      <div class="seg" id="chartMetricSeg">
+        <button class="active" data-v="ounce">الأونصة</button>
+        <button data-v="k21">عيار 21 (جرام)</button>
+        <button data-v="pound">الجنيه</button>
+      </div>
+
+      <div class="field-label">المدة</div>
+      <div class="seg" id="chartPeriodSeg">
+        <button class="active" data-v="today">النهاردة</button>
+        <button data-v="7">آخر ٧ أيام</button>
+        <button data-v="30">آخر ٣٠ يوم</button>
+      </div>
+
+      <div class="card" style="margin-top:14px; padding:16px 10px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; padding:0 8px 10px;">
+          <div>
+            <div class="hero-label" style="margin-bottom:2px;">آخر سعر</div>
+            <div class="price sell" style="font-size:20px;" id="chartCurrent">210,103</div>
+          </div>
+          <div class="live-pill" id="chartChangePill" style="border-color:var(--green); color:var(--green);">▲ 0.6%</div>
+        </div>
+        <svg id="chartSvg" viewBox="0 0 320 176" width="100%" height="176"></svg>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 8px 2px; font-size:11.5px; color:var(--text-dim);">
+          <span>📍 <span id="chartPointLabel">النهاردة</span></span>
+          <span class="price sell" id="chartPointValue" style="font-size:13px;">210,103</span>
+        </div>
+      </div>
+
+      <div class="disclaimer" style="margin-top:8px; margin-bottom:0;">دوس على أي نقطة على الرسم عشان تشوف السعر والتاريخ بتاعها.</div>
+
+      <div class="stats-row" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;">
+        <div class="mini-stat"><div class="l">أعلى سعر</div><div class="v" id="chartHigh">—</div></div>
+        <div class="mini-stat"><div class="l">أقل سعر</div><div class="v" id="chartLow">—</div></div>
+        <div class="mini-stat"><div class="l">المتوسط</div><div class="v" id="chartAvg">—</div></div>
+      </div>
+      <div class="disclaimer">بيانات تاريخية تقريبية لأغراض العرض — في التطبيق الفعلي هتتسجل الأسعار الحقيقية أول بأول مع كل تحديث.</div>
+    </div>
+
+    <!-- ---- contact / social sub-screen ---- -->
+    <div id="A_contact" class="hide">
+      <div class="shop-header">
+        <div class="shop-logo">⚱️</div>
+        <div class="shop-name">اسم المحل هنا</div>
+        <div class="shop-sub">صاغة وسبائك ذهب معتمدة</div>
+      </div>
+
+      <div class="section-label">تابعنا</div>
+      <div class="social-grid">
+        <div class="social-item"><div class="social-circle">💬</div><span>واتساب</span></div>
+        <div class="social-item"><div class="social-circle">📘</div><span>فيسبوك</span></div>
+        <div class="social-item"><div class="social-circle">📷</div><span>انستجرام</span></div>
+        <div class="social-item"><div class="social-circle">🎵</div><span>تيك توك</span></div>
+      </div>
+
+      <div class="section-label">بيانات التواصل</div>
+      <div class="card">
+        <div class="contact-row"><div class="contact-ic">📞</div><div><div class="t">اتصل بينا</div><div class="d">010 0000 0000</div></div></div>
+        <div class="contact-row"><div class="contact-ic">📍</div><div><div class="t">موقع المحل</div><div class="d">افتح في خرائط جوجل</div></div></div>
+        <div class="contact-row"><div class="contact-ic">🕐</div><div><div class="t">مواعيد العمل</div><div class="d">يوميًا ١٠ ص - ١٠ م</div></div></div>
+        <div class="contact-row"><div class="contact-ic">🔒</div><div><div class="t">سياسة الخصوصية</div><div class="d">اطلع على سياسة الخصوصية</div></div></div>
+      </div>
+      <div class="disclaimer">صفحات السوشيال هنا بتفتح تطبيقاتها الأصلية (واتساب، فيسبوك...) — التطبيق نفسه بيفضل يقدّم فايدته الأساسية (الأسعار والتنبيهات والحاسبة)، وده جزء بسيط مكمّل مش الغرض الأساسي منه.</div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab active" data-tab="home" onclick="setTabA('home')"><span class="ic">🏠</span>الرئيسية</div>
+      <div class="tab" data-tab="alerts" onclick="setTabA('alerts')"><span class="ic">🔔</span>التنبيهات</div>
+      <div class="tab" data-tab="calc" onclick="setTabA('calc')"><span class="ic">🧮</span>الحاسبة</div>
+      <div class="tab" data-tab="chart" onclick="setTabA('chart')"><span class="ic">📈</span>الرسم البياني</div>
+      <div class="tab" data-tab="contact" onclick="setTabA('contact')"><span class="ic">🏪</span>المحل</div>
+    </div>
+  </div>
+
+  <!-- ============ DESIGN B ============ -->
+  <div class="screen hide" id="screenB">
+    <div id="B_home">
+      <div class="appbar">
+        <h1>أسعار الذهب</h1>
+        <div class="live-pill"><span class="dot"></span><span id="agoB">منذ 4 ثواني</span></div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div><div class="hero-label">سعر الأونصة</div>
+            <div class="hero-price" id="ounceB">210,103<span class="hero-unit">جنيه</span></div>
+            <div class="hero-buy">شراء 207,237 <span class="arrow down">▼</span></div>
+          </div>
+        </div>
+        <svg class="sparkline" width="90" height="30" viewBox="0 0 90 30">
+          <polyline points="0,20 15,18 30,22 45,12 60,15 75,6 90,10" fill="none" stroke="#5cb37f" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div><div class="hero-label">سعر الجنيه الذهب</div>
+            <div class="hero-price" id="poundB">47,440<span class="hero-unit">جنيه</span></div>
+            <div class="hero-buy">شراء 46,800 <span class="arrow up">▲</span></div>
+          </div>
+        </div>
+        <svg class="sparkline" width="90" height="30" viewBox="0 0 90 30">
+          <polyline points="0,20 15,15 30,17 45,10 60,13 75,8 90,5" fill="none" stroke="#5cb37f" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="countdown-ring">
+        <div class="ring"></div>
+        <div style="font-size:12px; color:var(--text-dim);">التحديث القادم خلال <b style="color:var(--gold-soft)" id="countdownB">47</b> ثانية</div>
+      </div>
+
+      <button class="btn-primary" onclick="showDetailB()">عرض كل الأسعار (عيارات · جنيهات · سبائك)</button>
+      <div class="disclaimer">آخر تحديث فعلي: ٠٩ يوليو ٢٠٢٦ - ٢:٣٠ م</div>
+    </div>
+
+    <div id="B_detail" class="hide">
+      <div class="back-btn" onclick="showHomeB()"><span>←</span> رجوع</div>
+      <h1 style="font-family:'Cairo'; font-size:19px; color:var(--gold-soft); margin:6px 4px 10px;">كل الأسعار</h1>
+
+      <div class="section-label">العيارات</div>
+      <div class="karat-grid">
+        <div class="karat-card"><div class="k">عيار 18</div><div class="p">5,014</div><div class="b">شراء 4,971</div></div>
+        <div class="karat-card"><div class="k">عيار 21</div><div class="p">5,850</div><div class="b">شراء 5,800</div></div>
+        <div class="karat-card"><div class="k">عيار 24</div><div class="p">6,686</div><div class="b">شراء 6,629</div></div>
+      </div>
+
+      <div class="section-label">الجنيهات</div>
+      <div class="card">
+        <div class="row"><div class="name">جنيه ذهب</div><div class="price sell">47,440</div></div>
+        <div class="row"><div class="name">نص جنيه</div><div class="price sell">23,728</div></div>
+        <div class="row"><div class="name">ربع جنيه</div><div class="price sell">11,880</div></div>
+      </div>
+
+      <div class="section-label">السبائك</div>
+      <div class="card">
+        <div class="row"><div class="name">1 جرام</div><div class="price sell">6,836</div></div>
+        <div class="row"><div class="name">5 جرام</div><div class="price sell">33,829</div></div>
+        <div class="row"><div class="name">10 جرام</div><div class="price sell">67,657</div></div>
+        <div class="row"><div class="name">20 جرام</div><div class="price sell">135,214</div></div>
+        <div class="row"><div class="name">أونصة</div><div class="price sell">210,103</div></div>
+        <div class="row"><div class="name">50 جرام</div><div class="price sell">337,786</div></div>
+        <div class="row"><div class="name">100 جرام</div><div class="price sell">675,071</div></div>
+        <div class="row"><div class="name">250 جرام</div><div class="price sell">1,680,179</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DESIGN C ============ -->
+  <div class="screen hide" id="screenC">
+    <div class="appbar">
+      <h1>أسعار الذهب</h1>
+      <div class="live-pill"><span class="dot"></span><span id="agoC">منذ 4 ثواني</span></div>
+    </div>
+
+    <div id="C_bars">
+      <div class="section-label">السبائك حسب الوزن (سام / BTC)</div>
+      <div class="card">
+        <div class="row"><div><div class="name">1 جرام</div><div class="sub">مصنعية 150 / 200</div></div><div style="text-align:left"><div class="price sell">6,836</div><div class="price buy">6,886</div></div></div>
+        <div class="row"><div><div class="name">2.5 جرام</div><div class="sub">مصنعية 125 / 150</div></div><div style="text-align:left"><div class="price sell">17,027</div><div class="price buy">17,089</div></div></div>
+        <div class="row"><div><div class="name">5 جرام</div><div class="sub">مصنعية 80 / 87</div></div><div style="text-align:left"><div class="price sell">33,829</div><div class="price buy">33,864</div></div></div>
+        <div class="row"><div><div class="name">8 جرام</div><div class="sub">مصنعية 80</div></div><div style="text-align:left"><div class="price sell">54,126</div><div class="price buy">—</div></div></div>
+        <div class="row"><div><div class="name">10 جرام</div><div class="sub">مصنعية 80 / 87</div></div><div style="text-align:left"><div class="price sell">67,657</div><div class="price buy">67,727</div></div></div>
+        <div class="row"><div><div class="name">15.55 جرام</div><div class="sub">مصنعية 75</div></div><div style="text-align:left"><div class="price sell">105,129</div><div class="price buy">—</div></div></div>
+        <div class="row"><div><div class="name">20 جرام</div><div class="sub">مصنعية 75 / 84</div></div><div style="text-align:left"><div class="price sell">135,214</div><div class="price buy">135,394</div></div></div>
+        <div class="row"><div><div class="name">50 جرام</div><div class="sub">مصنعية 70 / 82</div></div><div style="text-align:left"><div class="price sell">337,786</div><div class="price buy">338,386</div></div></div>
+        <div class="row"><div><div class="name">100 جرام</div><div class="sub">مصنعية 65 / 77</div></div><div style="text-align:left"><div class="price sell">675,071</div><div class="price buy">676,271</div></div></div>
+        <div class="row"><div><div class="name">250 جرام</div><div class="sub">مصنعية 35 / 37</div></div><div style="text-align:left"><div class="price sell">1,680,179</div><div class="price buy">1,680,679</div></div></div>
+      </div>
+      <div class="disclaimer">العمود الأول سبائك SAM والثاني BTC</div>
+    </div>
+
+    <div id="C_pounds" class="hide">
+      <div class="section-label">الجنيهات الذهب</div>
+      <div class="card">
+        <div class="row"><div><div class="name">جنيه ذهب</div><div class="sub">مصنعية 80 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell">47,440</div><div class="price buy">شراء 46,800</div></div></div>
+        <div class="row"><div><div class="name">نص جنيه</div><div class="sub">مصنعية 82 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell">23,728</div><div class="price buy">شراء 23,400</div></div></div>
+        <div class="row"><div><div class="name">ربع جنيه</div><div class="sub">مصنعية 90 · كاش باك 50</div></div>
+          <div style="text-align:left"><div class="price sell">11,880</div><div class="price buy">شراء 11,700</div></div></div>
+      </div>
+    </div>
+
+    <div id="C_ounce" class="hide">
+      <div class="ounce-detail">
+        <div class="hero-label">سعر الأونصة (سبيكة SAM)</div>
+        <div class="ounce-big">210,103</div>
+        <div class="ounce-conv">= 31.1035 جرام ذهب عيار 24</div>
+      </div>
+      <div class="card">
+        <div class="row"><div class="name">سبيكة SAM</div><div class="price sell">210,103</div></div>
+        <div class="row"><div class="name">مصنعية SAM</div><div class="price buy">70</div></div>
+        <div class="row"><div class="name">سبيكة BTC</div><div class="price sell">210,476</div></div>
+        <div class="row"><div class="name">مصنعية BTC</div><div class="price buy">82</div></div>
+        <div class="row"><div><div class="name">سعر الشراء</div><div class="sub">كاش باك 35</div></div><div class="price sell">207,237</div></div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab active" data-tab="bars" onclick="setTabC('bars')"><span class="ic">🧱</span>سبائك</div>
+      <div class="tab" data-tab="pounds" onclick="setTabC('pounds')"><span class="ic">🪙</span>جنيهات</div>
+      <div class="tab" data-tab="ounce" onclick="setTabC('ounce')"><span class="ic">⚖️</span>أونصة</div>
+    </div>
+  </div>
+
+  <!-- ============ ONBOARDING ============ -->
+  <div class="screen hide" id="screenD" style="padding:0; position:relative;">
+    <div class="onb-skip" onclick="goSlide(2)">تخطي</div>
+
+    <div class="onb-slide active" data-slide="0">
+      <div class="onb-icon">⚱️</div>
+      <div class="onb-title">تابع أسعار الذهب لحظة بلحظة</div>
+      <div class="onb-text">كل أسعار العيارات، الجنيهات، والسبائك بتتحدث تلقائيًا كل دقيقتين، من غير ما تحتاج تفتح موقع أو تكلم حد.</div>
+      <div class="onb-dots">
+        <div class="onb-dot active"></div><div class="onb-dot"></div><div class="onb-dot"></div>
+      </div>
+      <button class="btn-primary onb-nav" onclick="goSlide(1)">التالي</button>
+    </div>
+
+    <div class="onb-slide" data-slide="1">
+      <div class="onb-icon">🔔</div>
+      <div class="onb-title">مش هتفوتك أي فرصة</div>
+      <div class="onb-text">فعّل التنبيهات عشان توصلك رسالة فورية لما السعر يوصل للحد اللي انت حددته.</div>
+      <div class="onb-dots">
+        <div class="onb-dot"></div><div class="onb-dot active"></div><div class="onb-dot"></div>
+      </div>
+      <button class="btn-primary onb-nav" onclick="askPermission()">تفعيل التنبيهات</button>
+    </div>
+
+    <div class="onb-slide" data-slide="2">
+      <div class="onb-icon">✅</div>
+      <div class="onb-title">جاهز تبدأ</div>
+      <div class="onb-text">أسعارك وتنبيهاتك وحاسبتك دلوقتي في مكان واحد. يلا نشوف السعر النهارده.</div>
+      <div class="onb-dots">
+        <div class="onb-dot"></div><div class="onb-dot"></div><div class="onb-dot active"></div>
+      </div>
+      <button class="btn-primary onb-nav" onclick="setDesign('A')">ابدأ الآن</button>
+    </div>
+
+    <div class="perm-overlay hide" id="permDialog">
+      <div class="perm-box">
+        <div class="perm-body">
+          <div class="perm-title">"أسعار الذهب" تريد إرسال إشعارات لك</div>
+          <div class="perm-text">الإشعارات ممكن تشمل تنبيهات، أصوات، وأرقام على أيقونة التطبيق. ممكن تتحكم فيها من الإعدادات.</div>
+        </div>
+        <div class="perm-btns">
+          <button onclick="closePermission(false)">لا تسمح</button>
+          <button class="strong" onclick="closePermission(true)">السماح</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NOTIFICATIONS PREVIEW ============ -->
+  <div class="screen hide" id="screenN" style="padding:0;">
+    <div class="lockscreen">
+      <div class="lock-time" id="lockTime">9:41</div>
+      <div class="lock-date">الجمعة، ١١ يوليو</div>
+
+      <div class="notif-toggle">
+        <button class="active" data-v="lock" onclick="setNotifView('lock')">شاشة القفل</button>
+        <button data-v="headsup" onclick="setNotifView('headsup')">أثناء استخدام الموبايل</button>
+      </div>
+
+      <div id="notif_lock" style="width:100%;">
+        <div class="notif-card">
+          <div class="notif-app-icon">⚱️</div>
+          <div class="notif-body">
+            <div class="head"><span class="app-name">أسعار الذهب</span><span class="time">الآن</span></div>
+            <div class="title">🔔 وصل تنبيهك على الأونصة</div>
+            <div class="msg">سعر الأونصة (سبيكة SAM) وصل 215,000 جنيه</div>
+          </div>
+        </div>
+        <div class="notif-card">
+          <div class="notif-app-icon">⚱️</div>
+          <div class="notif-body">
+            <div class="head"><span class="app-name">أسعار الذهب</span><span class="time">قبل ٥ دقايق</span></div>
+            <div class="title">📉 الجنيه نزل تحت 46,000</div>
+            <div class="msg">سعر الجنيه الذهب دلوقتي 45,800 جنيه</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="notif_headsup" class="hide" style="width:100%; padding-top:6px;">
+        <div class="notif-card">
+          <div class="notif-app-icon">⚱️</div>
+          <div class="notif-body">
+            <div class="head"><span class="app-name">أسعار الذهب · الآن</span></div>
+            <div class="title">🔔 وصل تنبيهك على الأونصة</div>
+            <div class="msg">سعر الأونصة (سبيكة SAM) وصل 215,000 جنيه</div>
+          </div>
+        </div>
+        <div class="disclaimer" style="text-align:center; margin-top:20px;">
+          كده بيظهر لو المستخدم بيستخدم موبايله وقتها — بانر بيهبط من فوق لمدة ثوان وبيختفي، من غير ما يقفل الشاشة اللي هو فاتحها.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------- build bars accordion for design A ----------
+const bars = [
+  {w:"1 جرام", sam:6836, samf:150, btc:6886, btcf:200, buy:6679},
+  {w:"2.5 جرام", sam:17027, samf:125, btc:17089, btcf:150, buy:16696},
+  {w:"5 جرام", sam:33829, samf:80, btc:33864, btcf:87, buy:33393},
+  {w:"8 جرام", sam:54126, samf:80, btc:null, btcf:null, buy:53429},
+  {w:"10 جرام", sam:67657, samf:80, btc:67727, btcf:87, buy:66786},
+  {w:"15.55 جرام", sam:105129, samf:75, btc:null, btcf:null, buy:103852},
+  {w:"20 جرام", sam:135214, samf:75, btc:135394, btcf:84, buy:133271},
+  {w:"أونصة", sam:210103, samf:70, btc:210476, btcf:82, buy:207237},
+  {w:"50 جرام", sam:337786, samf:70, btc:338386, btcf:82, buy:333179},
+  {w:"100 جرام", sam:675071, samf:65, btc:676271, btcf:77, buy:665657},
+  {w:"250 جرام", sam:1680179, samf:35, btc:1680679, btcf:37, buy:1660643},
+];
+const fmt = n => n===null ? "—" : n.toLocaleString('en-US');
+const accHost = document.getElementById('barsAccordion');
+bars.forEach((b,i)=>{
+  const item = document.createElement('div');
+  item.className='acc-item';
+  item.innerHTML = `
+    <div class="acc-head" onclick="toggleAcc(${i})">
+      <div><div class="name">${b.w}</div></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="price sell">${fmt(b.sam)}</div>
+        <div class="chev">▾</div>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="acc-body-in">
+        <div class="mini-stat"><div class="l">سبيكة SAM</div><div class="v">${fmt(b.sam)}</div></div>
+        <div class="mini-stat"><div class="l">مصنعية SAM</div><div class="v">${fmt(b.samf)}</div></div>
+        <div class="mini-stat"><div class="l">سبيكة BTC</div><div class="v">${fmt(b.btc)}</div></div>
+        <div class="mini-stat"><div class="l">مصنعية BTC</div><div class="v">${fmt(b.btcf)}</div></div>
+        <div class="mini-stat" style="grid-column:span 2"><div class="l">سعر الشراء</div><div class="v">${fmt(b.buy)}</div></div>
+      </div>
+    </div>`;
+  accHost.appendChild(item);
+});
+function toggleAcc(i){
+  const item = accHost.children[i];
+  item.classList.toggle('open');
+}
+
+// ---------- design A: bottom tabs ----------
+function setTabA(t){
+  ['home','alerts','calc','chart','contact'].forEach(x=>{
+    document.getElementById('A_'+x).classList.toggle('hide', x!==t);
+  });
+  document.querySelectorAll('#screenA .tab').forEach(tab=>{
+    tab.classList.toggle('active', tab.dataset.tab===t);
+  });
+}
+
+// generic segmented-control behaviour
+function wireSeg(id, onChange){
+  const host = document.getElementById(id);
+  host.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      host.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      if(onChange) onChange(btn.dataset.v);
+    });
+  });
+}
+wireSeg('alertMetricSeg');
+wireSeg('alertDirSeg');
+wireSeg('calcKaratSeg', runCalc);
+wireSeg('calcTypeSeg', runCalc);
+
+// ---------- alerts ----------
+let alerts = [
+  {metric:'الأونصة', dir:'يوصل لـ', price:215000, on:true},
+  {metric:'الجنيه', dir:'ينزل تحت', price:46000, on:false},
+];
+function renderAlerts(){
+  const host = document.getElementById('alertsList');
+  host.innerHTML = alerts.map((a,i)=>`
+    <div class="alert-card">
+      <div>
+        <div class="name">${a.metric}</div>
+        <div class="meta">${a.dir} ${a.price.toLocaleString('en-US')} جنيه</div>
+      </div>
+      <div class="switch ${a.on?'on':''}" onclick="toggleAlert(${i})"></div>
+    </div>`).join('');
+}
+function toggleAlert(i){ alerts[i].on = !alerts[i].on; renderAlerts(); }
+function toggleNewAlertForm(){
+  document.getElementById('newAlertForm').classList.toggle('hide');
+}
+function addAlert(){
+  const metric = document.querySelector('#alertMetricSeg button.active').dataset.v;
+  const dir = document.querySelector('#alertDirSeg button.active').dataset.v;
+  const price = parseFloat(document.getElementById('alertPriceInput').value);
+  if(!price){ return; }
+  alerts.unshift({metric, dir, price, on:true});
+  document.getElementById('alertPriceInput').value='';
+  document.getElementById('newAlertForm').classList.add('hide');
+  renderAlerts();
+}
+renderAlerts();
+
+// ---------- calculator ----------
+const gramPrices = {
+  18:{sell:5014, buy:4971},
+  21:{sell:5850, buy:5800},
+  24:{sell:6686, buy:6629},
+};
+function runCalc(){
+  const karat = document.querySelector('#calcKaratSeg button.active').dataset.v;
+  const type = document.querySelector('#calcTypeSeg button.active').dataset.v;
+  const grams = parseFloat(document.getElementById('calcGrams').value) || 0;
+  const unit = gramPrices[karat][type];
+  const total = Math.round(unit*grams);
+  document.getElementById('calcOut').textContent = total.toLocaleString('en-US');
+  const typeLabel = type==='sell' ? 'سعر البيع' : 'سعر الشراء';
+  document.getElementById('calcSub').textContent = `عيار ${karat} · ${typeLabel} · ${grams} جرام`;
+}
+runCalc();
+
+// ---------- price history chart ----------
+const chartEndValues = { ounce:210103, k21:5850, pound:47440 };
+function makeSeries(endVal, n, vol){
+  const arr = [endVal];
+  let seed = endVal % 97;
+  for(let i=1;i<n;i++){
+    seed = (seed*9301+49297) % 233280;
+    const rnd = seed/233280 - 0.5;
+    const wave = Math.sin(i*0.35)*0.4 + Math.sin(i*0.9)*0.25;
+    const delta = (wave + rnd) * vol;
+    arr.unshift(Math.round(arr[0] - delta));
+  }
+  return arr;
+}
+function renderChart(){
+  const metric = document.querySelector('#chartMetricSeg button.active').dataset.v;
+  const period = Number(document.querySelector('#chartPeriodSeg button.active').dataset.v);
+  const vol = metric==='ounce' ? 1400 : metric==='pound' ? 300 : 40;
+  const series = makeSeries(chartEndValues[metric], period, vol);
+
+  const min = Math.min(...series), max = Math.max(...series);
+  const pad = (max-min)*0.12 || 1;
+  const lo = min-pad, hi = max+pad;
+  const w = 320, h = 150, left=6, right=6, top=10, bottom=10;
+  const stepX = (w-left-right)/(series.length-1);
+  const toY = v => top + (h-top-bottom) * (1 - (v-lo)/(hi-lo));
+  const pts = series.map((v,i)=> [left+i*stepX, toY(v)]);
+
+  const line = pts.map(p=>p.join(',')).join(' ');
+  const area = `${left},${h-bottom} ${line} ${left+(series.length-1)*stepX},${h-bottom}`;
+  const gridLines = [0,1,2,3].map(i=>{
+    const y = top + i*(h-top-bottom)/3;
+    return `<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#2c2414" stroke-width="1"/>`;
+  }).join('');
+  const lastPt = pts[pts.length-1];
+
+  document.getElementById('chartSvg').innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d4af37" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <polygon points="${area}" fill="url(#areaGrad)"/>
+    <polyline points="${line}" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="4" fill="#f3dd9b"/>
+  `;
+
+  const first = series[0], last = series[series.length-1];
+  const pct = (((last-first)/first)*100).toFixed(1);
+  const pill = document.getElementById('chartChangePill');
+  pill.textContent = (pct>=0?'▲ ':'▼ ')+Math.abs(pct)+'%';
+  pill.style.color = pct>=0 ? 'var(--green)' : 'var(--red)';
+  pill.style.borderColor = pct>=0 ? 'var(--green)' : 'var(--red)';
+
+  document.getElementById('chartCurrent').textContent = last.toLocaleString('en-US');
+  document.getElementById('chartHigh').textContent = max.toLocaleString('en-US');
+  document.getElementById('chartLow').textContent = min.toLocaleString('en-US');
+  const avg = Math.round(series.reduce((a,b)=>a+b,0)/series.length);
+  document.getElementById('chartAvg').textContent = avg.toLocaleString('en-US');
+}
+wireSeg('chartMetricSeg', renderChart);
+wireSeg('chartPeriodSeg', renderChart);
+renderChart();
+
+// ---------- design switcher ----------
+function setDesign(d){
+  ['A','B','C','D','N'].forEach(x=>{
+    document.getElementById('screen'+x).classList.toggle('hide', x!==d);
+  });
+  document.querySelectorAll('.picker button').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.d===d);
+  });
+}
+
+// ---------- design B home/detail ----------
+function showDetailB(){
+  document.getElementById('B_home').classList.add('hide');
+  document.getElementById('B_detail').classList.remove('hide');
+}
+function showHomeB(){
+  document.getElementById('B_detail').classList.add('hide');
+  document.getElementById('B_home').classList.remove('hide');
+}
+
+// ---------- design C tabs ----------
+function setTabC(t){
+  ['bars','pounds','ounce'].forEach(x=>{
+    document.getElementById('C_'+x).classList.toggle('hide', x!==t);
+  });
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.classList.toggle('active', tab.dataset.tab===t);
+  });
+}
+
+// ---------- onboarding ----------
+function goSlide(i){
+  document.querySelectorAll('.onb-slide').forEach(s=>{
+    s.classList.toggle('active', Number(s.dataset.slide)===i);
+  });
+}
+function askPermission(){
+  document.getElementById('permDialog').classList.remove('hide');
+}
+function closePermission(allow){
+  document.getElementById('permDialog').classList.add('hide');
+  goSlide(2);
+}
+
+// ---------- notifications preview ----------
+function setNotifView(v){
+  document.getElementById('notif_lock').classList.toggle('hide', v!=='lock');
+  document.getElementById('notif_headsup').classList.toggle('hide', v!=='headsup');
+  document.querySelectorAll('.notif-toggle button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.v===v);
+  });
+}
+function updateLockTime(){
+  const d = new Date();
+  const el = document.getElementById('lockTime');
+  if(el) el.textContent = d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+updateLockTime();
+setInterval(updateLockTime, 1000*20);
+
+// ---------- offline mode preview ----------
+let isOffline = false;
+function toggleOffline(){
+  isOffline = !isOffline;
+  document.getElementById('offlineBanner').classList.toggle('hide', !isOffline);
+  document.getElementById('offlineToggle').classList.toggle('on', isOffline);
+  document.getElementById('offlineIcon').textContent = isOffline ? '📵' : '🔌';
+  document.getElementById('offlineLabel').textContent = isOffline
+    ? 'رجوع للوضع المتصل'
+    : 'معاينة وضع عدم الاتصال بالإنترنت';
+  document.querySelectorAll('.dot').forEach(d=> d.classList.toggle('off', isOffline));
+  const offlineTxt = 'غير متصل · آخر سعر محفوظ منذ ١٢ دقيقة';
+  ['agoA','agoB','agoC'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = isOffline ? offlineTxt : 'تحديث منذ 0 ثانية';
+  });
+  const cd = document.getElementById('countdownB');
+  if(cd) cd.textContent = isOffline ? '—' : '47';
+}
+
+// ---------- clock ----------
+function updateClock(){
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 1000*20);
+
+// ---------- fake "seconds ago" + countdown, demo only ----------
+let secs = 0;
+let countdown = 47;
+setInterval(()=>{
+  if(isOffline) return;
+  secs++;
+  countdown--;
+  if(countdown<=0) countdown=120; // demo cycle (real app: كل دقيقتين)
+  const txt = 'تحديث منذ '+secs+' ثانية';
+  document.getElementById('agoA').textContent = txt;
+  document.getElementById('agoB').textContent = 'منذ '+secs+' ثانية';
+  document.getElementById('agoC').textContent = 'منذ '+secs+' ثانية';
+  const cd = document.getElementById('countdownB');
+  if(cd) cd.textContent = countdown;
+  if(secs>=120) secs=0;
+}, 1000);
+</script>
+</body>
+</html>
